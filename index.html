@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Three Methods of Heat Transfer</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a18;color:#eee;font-family:'Segoe UI',Tahoma,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;overflow-x:hidden}
+#pg-welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 15px;min-height:100vh;width:100%}
+.main-title{font-size:clamp(1.3em,4vw,2.1em);font-weight:800;text-align:center;background:linear-gradient(135deg,#ff6644,#ffcc33,#44ddff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+.main-sub{color:#777;font-size:.92em;margin-bottom:28px;text-align:center}
+.cards{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;max-width:780px}
+.card{width:230px;padding:28px 18px;border-radius:16px;cursor:pointer;transition:all .32s;text-align:center;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-10px) scale(1.03)}
+.card::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,0));pointer-events:none}
+.card-cond{background:linear-gradient(150deg,#1a0800,#331a08);border:2px solid #553311}
+.card-cond:hover{border-color:#ff8844;box-shadow:0 8px 35px rgba(255,136,68,.25)}
+.card-conv{background:linear-gradient(150deg,#001a1a,#003838);border:2px solid #225555}
+.card-conv:hover{border-color:#44dddd;box-shadow:0 8px 35px rgba(68,221,221,.25)}
+.card-rad{background:linear-gradient(150deg,#1a1a00,#383808);border:2px solid #555522}
+.card-rad:hover{border-color:#dddd44;box-shadow:0 8px 35px rgba(221,221,68,.25)}
+.card-icon{font-size:2.8em;margin-bottom:10px}
+.card h2{font-size:1.1em;margin-bottom:6px}
+.card p{font-size:.8em;color:#aaa;line-height:1.45}
+.arrow-label{display:inline-block;margin-top:12px;padding:4px 14px;border-radius:12px;font-size:.78em;font-weight:600;background:rgba(255,255,255,.08);color:#ccc}
+.sim-page{display:none;flex-direction:column;align-items:center;width:100%;max-width:860px;padding:8px 10px}
+.sim-page.active{display:flex}
+.top-bar{display:flex;align-items:center;gap:10px;width:100%;padding:6px 0;flex-wrap:wrap;justify-content:center}
+.back-btn{padding:5px 13px;border-radius:14px;border:1.5px solid #444;background:#1a1a30;color:#aaa;cursor:pointer;font-size:.82em;transition:all .2s}
+.back-btn:hover{border-color:#888;color:#fff;background:#28284a}
+.sim-title{font-size:1.1em;font-weight:700;text-align:center}
+.ctrl-bar{display:flex;gap:7px;padding:5px 0;flex-wrap:wrap;justify-content:center;align-items:center}
+.btn{padding:5px 14px;border:2px solid #444;border-radius:16px;background:#1a1a30;color:#ccc;font-size:.82em;cursor:pointer;transition:all .2s;font-weight:600;user-select:none}
+.btn:hover{background:#28284a;transform:scale(1.03)}
+.btn.on{border-color:#ff6633;background:#331508;color:#ff8855}
+.btn.on2{border-color:#44aaff;background:#081a33;color:#66ccff}
+.btn.heat-on{border-color:#ff3333;background:#330808;color:#ff6666;animation:glow 1.2s infinite alternate}
+.btn.sun-on{border-color:#ddbb22;background:#332d08;color:#ffdd44;animation:glowY 1.2s infinite alternate}
+.btn.ac-active{border-color:#44ccff;background:#082233;color:#66ddff;animation:glowB 1.2s infinite alternate}
+.btn.ht-active{border-color:#ff5522;background:#331108;color:#ff7744;animation:glow 1.2s infinite alternate}
+.btn.season-w{border-color:#88bbff;background:#0a1833;color:#aaccff}
+.btn.season-s{border-color:#ffaa33;background:#332208;color:#ffcc66}
+@keyframes glow{from{box-shadow:0 0 4px rgba(255,40,40,.3)}to{box-shadow:0 0 14px rgba(255,40,40,.6)}}
+@keyframes glowY{from{box-shadow:0 0 4px rgba(255,220,40,.3)}to{box-shadow:0 0 14px rgba(255,220,40,.6)}}
+@keyframes glowB{from{box-shadow:0 0 4px rgba(68,200,255,.3)}to{box-shadow:0 0 14px rgba(68,200,255,.6)}}
+canvas{border-radius:10px;max-width:100%;touch-action:none}
+.info-box{margin-top:5px;max-width:790px;padding:9px 14px;background:#13132a;border-radius:8px;border:1px solid #2a2a44;font-size:.8em;line-height:1.5;text-align:center;color:#bbb;width:100%}
+.legend-bar{display:flex;gap:10px;margin-top:4px;flex-wrap:wrap;justify-content:center;font-size:.73em;color:#999}
+.legend-bar span{display:flex;align-items:center;gap:3px}
+.ld{width:9px;height:9px;border-radius:50%;display:inline-block}
+.hint{font-size:.78em;color:#666;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="pg-welcome">
+<div class="main-title">🌡️ The Three Methods of Heat Transfer</div>
+<div class="main-sub">Click on a method to explore an interactive simulation</div>
+<div class="cards">
+  <div class="card card-cond" onclick="goPage('conduction')">
+    <div class="card-icon">🔥➡️🧊</div>
+    <h2>Conduction</h2>
+    <p>Heat transfers through direct particle-to-particle contact in solids. Compare metals vs insulators!</p>
+    <span class="arrow-label">Explore →</span>
+  </div>
+  <div class="card card-conv" onclick="goPage('convection')">
+    <div class="card-icon">🌀</div>
+    <h2>Convection</h2>
+    <p>Heat transfers through fluid movement. Drag an AC &amp; heater to see how hot air rises and cold air sinks!</p>
+    <span class="arrow-label">Explore →</span>
+  </div>
+  <div class="card card-rad" onclick="goPage('radiation')">
+    <div class="card-icon">☀️</div>
+    <h2>Radiation</h2>
+    <p>Heat transfers via electromagnetic waves. Compare black vs white clothing temperature under the sun!</p>
+    <span class="arrow-label">Explore →</span>
+  </div>
+</div>
+</div>
+
+<!-- CONDUCTION -->
+<div id="pg-conduction" class="sim-page">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goPage('welcome')">← Menu</button>
+    <div class="sim-title">🔬 Conduction — Particle Vibration &amp; Energy Transfer</div>
+  </div>
+  <div class="ctrl-bar">
+    <button class="btn on" id="cMatM" onclick="cSetMat('metal')">🔩 Metal</button>
+    <button class="btn" id="cMatI" onclick="cSetMat('insulator')">🪵 Wood</button>
+    <button class="btn" id="cHeatB" onclick="cTogHeat()">🔥 Apply Heat</button>
+    <button class="btn" onclick="cReset()">↺ Reset</button>
+  </div>
+  <canvas id="cC" width="800" height="430"></canvas>
+  <div class="legend-bar">
+    <span><span class="ld" style="background:#4488ff"></span>Cold atom</span>
+    <span><span class="ld" style="background:#ff3311"></span>Hot atom</span>
+    <span><span class="ld" style="background:#ffee44;width:6px;height:6px"></span>Free electron</span>
+    <span><span class="ld" style="background:#d4c030"></span>Wax</span>
+  </div>
+  <div class="info-box" id="cInfo"></div>
+</div>
+
+<!-- CONVECTION -->
+<div id="pg-convection" class="sim-page">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goPage('welcome')">← Menu</button>
+    <div class="sim-title">🌀 Convection — Air Currents in a Room</div>
+  </div>
+  <div class="ctrl-bar">
+    <button class="btn season-s" id="vSeasonB" onclick="vTogSeason()">☀️ Summer</button>
+    <button class="btn" id="vAcB" onclick="vTogAC()">❄️ AC: OFF</button>
+    <button class="btn" id="vHtB" onclick="vTogHT()">🔥 Heater: OFF</button>
+    <button class="btn" onclick="vReset()">↺ Reset</button>
+    <span class="hint">Drag ❄️ AC &amp; 🔥 Heater inside the room!</span>
+  </div>
+  <canvas id="vC" width="800" height="520"></canvas>
+  <div class="legend-bar">
+    <span><span class="ld" style="background:#4488ff"></span>Cold air</span>
+    <span><span class="ld" style="background:#ff5522"></span>Hot air</span>
+    <span><span class="ld" style="background:#e0aa70"></span>Human (37°C body heat)</span>
+    <span><span class="ld" style="background:#66bbff;width:13px;height:7px;border-radius:2px"></span>AC</span>
+    <span><span class="ld" style="background:#ff6633;width:13px;height:7px;border-radius:2px"></span>Heater</span>
+  </div>
+  <div class="info-box" id="vInfo"></div>
+</div>
+
+<!-- RADIATION -->
+<div id="pg-radiation" class="sim-page">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goPage('welcome')">← Menu</button>
+    <div class="sim-title">☀️ Radiation — Black vs White Under the Sun</div>
+  </div>
+  <div class="ctrl-bar">
+    <button class="btn" id="rStartB" onclick="rToggle()">☀️ Start Sunlight</button>
+    <button class="btn" onclick="rReset()">↺ Reset</button>
+    <span class="hint">Drag the 🌡️ IR thermometer to measure each character!</span>
+  </div>
+  <canvas id="rC" width="800" height="500"></canvas>
+  <div class="info-box" id="rInfo">
+    <strong style="color:#dddd44">Radiation:</strong> The sun emits <b>infrared electromagnetic waves</b> that carry heat energy.
+    <b style="color:#555">Black</b> clothes <b>absorb</b> most radiation → heats up fast.
+    <b style="color:#ddd">White</b> clothes <b>reflect</b> most radiation → stays cooler.
+    Drag the IR thermometer to compare temperatures!
+  </div>
+</div>
+
+<script>
+/* ===== PAGE NAV ===== */
+let curPage='welcome';
+function goPage(p){
+  document.getElementById('pg-welcome').style.display=p==='welcome'?'flex':'none';
+  ['conduction','convection','radiation'].forEach(s=>{
+    document.getElementById('pg-'+s).classList.toggle('active',p===s);
+  });
+  curPage=p;
+  if(p==='conduction')cReset();
+  if(p==='convection')vReset();
+  if(p==='radiation')rReset();
+}
+
+/* ===== UTIL ===== */
+function lerp(a,b,f){return a+(b-a)*f}
+function clamp(v,mn,mx){return Math.max(mn,Math.min(mx,v))}
+function dst(x1,y1,x2,y2){return Math.hypot(x2-x1,y2-y1)}
+function tempColor(v){
+  v=clamp(v,0,1);let r,g,b;
+  if(v<.35){const f=v/.35;r=lerp(55,220,f);g=lerp(110,170,f);b=lerp(255,40,f)}
+  else if(v<.65){const f=(v-.35)/.3;r=lerp(220,255,f);g=lerp(170,110,f);b=lerp(40,0,f)}
+  else{const f=(v-.65)/.35;r=255;g=lerp(110,25,f);b=0}
+  return`rgb(${r|0},${g|0},${b|0})`
+}
+function gPos(cv,e){
+  const r=cv.getBoundingClientRect(),s=e.touches?e.touches[0]:e.changedTouches?e.changedTouches[0]:e;
+  return{x:(s.clientX-r.left)*(cv.width/r.width),y:(s.clientY-r.top)*(cv.height/r.height)};
+}
+
+/* ============================================================
+   CONDUCTION
+   ============================================================ */
+const cCv=document.getElementById('cC'),cX=cCv.getContext('2d');
+let cMat='metal',cHot=false,cT=0,cWax=0;
+const cB={x:155,y:115,w:470,h:130},cWB={x:625,y:125,w:42,h:110};
+const cNC=14,cNR=4;let cP=[],cE=[];
+
+function cMkP(){cP=[];const sx=cB.w/(cNC+1),sy=cB.h/(cNR+1);
+for(let r=0;r<cNR;r++)for(let c=0;c<cNC;c++)cP.push({bx:cB.x+sx*(c+1),by:cB.y+sy*(r+1),x:0,y:0,tp:0,c,r,ph:Math.random()*6.28,ph2:Math.random()*6.28});cP.forEach(p=>{p.x=p.bx;p.y=p.by})}
+function cMkE(){cE=[];for(let i=0;i<26;i++)cE.push({x:cB.x+20+Math.random()*(cB.w-40),y:cB.y+15+Math.random()*(cB.h-30),vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*3,tp:0,tr:[]})}
+function cReset(){cHot=false;cWax=0;cT=0;document.getElementById('cHeatB').textContent='🔥 Apply Heat';document.getElementById('cHeatB').classList.remove('heat-on');cMkP();cMkE();cUpdInfo()}
+function cSetMat(m){cMat=m;document.getElementById('cMatM').classList.toggle('on',m==='metal');document.getElementById('cMatI').classList.toggle('on2',m==='insulator');cReset()}
+function cTogHeat(){cHot=!cHot;const b=document.getElementById('cHeatB');b.textContent=cHot?'❄️ Remove Heat':'🔥 Apply Heat';b.classList.toggle('heat-on',cHot)}
+function cUpdInfo(){document.getElementById('cInfo').innerHTML=cMat==='metal'?
+'<strong style="color:#ff8844">Metal (Conductor):</strong> Atoms in a tight lattice. <span style="color:#ffee44">Free electrons</span> zoom through, picking up kinetic energy from hot vibrating atoms and delivering it to cooler ones — conduction is <b>very fast</b>. Watch the wax melt!':
+'<strong style="color:#44aaff">Wood (Insulator):</strong> Atoms are bonded but <b>no free electrons</b>. Heat only passes when a vibrating atom nudges its neighbour. Energy hops one bond at a time — conduction is <b>extremely slow</b>. The wax barely melts!'}
+
+function cUpd(){
+  cT+=.016;const k=cMat==='metal'?.028:.0025;
+  if(cHot)cP.forEach(p=>{if(p.c===0)p.tp=Math.min(1,p.tp+.03)});
+  const nT=cP.map(p=>p.tp);
+  for(let i=0;i<cP.length;i++)for(let j=i+1;j<cP.length;j++){
+    const a=cP[i],b=cP[j];if((Math.abs(a.c-b.c)+Math.abs(a.r-b.r))===1){const d=b.tp-a.tp;nT[i]+=d*k;nT[j]-=d*k}}
+  if(cMat==='metal'){cE.forEach(e=>{
+    const sp=1.8+e.tp*5;e.x+=e.vx*sp;e.y+=e.vy*sp;
+    if(e.x<cB.x+8){e.x=cB.x+8;e.vx=Math.abs(e.vx)}if(e.x>cB.x+cB.w-8){e.x=cB.x+cB.w-8;e.vx=-Math.abs(e.vx)}
+    if(e.y<cB.y+8){e.y=cB.y+8;e.vy=Math.abs(e.vy)}if(e.y>cB.y+cB.h-8){e.y=cB.y+cB.h-8;e.vy=-Math.abs(e.vy)}
+    if(Math.random()<.04){const a=Math.random()*6.28;e.vx=Math.cos(a)*3.5;e.vy=Math.sin(a)*2.2}
+    let mn=1e9,ni=-1;for(let i=0;i<cP.length;i++){const d=dst(e.x,e.y,cP[i].x,cP[i].y);if(d<mn){mn=d;ni=i}}
+    if(ni>=0&&mn<50){const df=nT[ni]-e.tp;e.tp+=df*.12;nT[ni]-=df*.04}
+    e.tr.push({x:e.x,y:e.y});if(e.tr.length>6)e.tr.shift()})}
+  cP.forEach((p,i)=>{p.tp=clamp(nT[i],0,1)*.99985;const amp=1.5+p.tp*(cMat==='metal'?11:7),freq=5+p.tp*10;
+    p.x=p.bx+Math.sin(cT*freq+p.ph)*amp;p.y=p.by+Math.cos(cT*freq*1.15+p.ph2)*amp});
+  let ra=0,rn=0;cP.forEach(p=>{if(p.c>=cNC-2){ra+=p.tp;rn++}});ra/=(rn||1);if(ra>.35)cWax=Math.min(1,cWax+(ra-.35)*.006);
+}
+
+function cDrw(){
+  const X=cX;X.clearRect(0,0,800,430);
+  const bx=cB.x-35,by=cB.y+cB.h+6;
+  X.fillStyle='#555';X.beginPath();X.roundRect(bx,by,90,18,5);X.fill();
+  X.fillStyle='#777';X.beginPath();X.roundRect(bx+14,by-4,62,8,3);X.fill();
+  X.fillStyle='#666';X.fillRect(bx+38,by+18,14,22);
+  X.fillStyle='#888';X.font='bold 9px sans-serif';X.textAlign='center';X.fillText('Bunsen Burner',bx+45,by+56);
+  if(cHot){for(let i=0;i<15;i++){const tt=cT*7+i*.65,fx=bx+45+Math.sin(tt)*12+Math.sin(tt*1.4)*5,fy=by-5-i*8.5+Math.sin(tt*.9)*3,r=Math.max(0,16-i);
+    if(r<=0)continue;const g=X.createRadialGradient(fx,fy,0,fx,fy,r);
+    if(i<4){g.addColorStop(0,'rgba(255,255,210,.9)');g.addColorStop(1,'rgba(255,90,0,0)')}else{g.addColorStop(0,'rgba(255,100,10,.45)');g.addColorStop(1,'rgba(180,20,0,0)')}
+    X.beginPath();X.arc(fx,fy,r,0,6.28);X.fillStyle=g;X.fill()}}
+  X.fillStyle=cMat==='metal'?'#36364a':'#503818';X.beginPath();X.roundRect(cB.x,cB.y,cB.w,cB.h,8);X.fill();
+  X.strokeStyle=cMat==='metal'?'#60607a':'#7a5a2a';X.lineWidth=2;X.beginPath();X.roundRect(cB.x,cB.y,cB.w,cB.h,8);X.stroke();
+  if(cMat==='metal'){const s=X.createLinearGradient(cB.x,cB.y,cB.x,cB.y+cB.h);s.addColorStop(0,'rgba(255,255,255,.06)');s.addColorStop(1,'rgba(0,0,0,.06)');X.fillStyle=s;X.beginPath();X.roundRect(cB.x,cB.y,cB.w,cB.h,8);X.fill()}
+  X.fillStyle='#fff';X.font='bold 12px sans-serif';X.textAlign='center';X.fillText(cMat==='metal'?'⚙️ Metal Rod (Conductor)':'🪵 Wood Rod (Insulator)',cB.x+cB.w/2,cB.y-12);
+  for(let i=0;i<cP.length;i++)for(let j=i+1;j<cP.length;j++){const a=cP[i],b=cP[j];
+    if((Math.abs(a.c-b.c)+Math.abs(a.r-b.r))===1){X.strokeStyle=`rgba(255,255,255,${.04+(a.tp+b.tp)*.05})`;X.lineWidth=1;X.setLineDash([3,4]);X.beginPath();X.moveTo(a.x,a.y);X.lineTo(b.x,b.y);X.stroke();X.setLineDash([])}}
+  cP.forEach(p=>{const r=cMat==='metal'?10:8;
+    if(p.tp>.15){const gr=r+5+p.tp*5,g=X.createRadialGradient(p.x,p.y,r*.7,p.x,p.y,gr);g.addColorStop(0,`rgba(255,${100-p.tp*60|0},0,${p.tp*.25})`);g.addColorStop(1,'rgba(255,40,0,0)');X.beginPath();X.arc(p.x,p.y,gr,0,6.28);X.fillStyle=g;X.fill()}
+    X.beginPath();X.arc(p.x,p.y,r,0,6.28);X.fillStyle=tempColor(p.tp);X.fill();
+    X.beginPath();X.arc(p.x-r*.3,p.y-r*.3,r*.28,0,6.28);X.fillStyle='rgba(255,255,255,.14)';X.fill()});
+  if(cMat==='metal')cE.forEach(e=>{
+    if(e.tr.length>1)for(let i=1;i<e.tr.length;i++){X.strokeStyle=`rgba(255,238,68,${(i/e.tr.length)*.2})`;X.lineWidth=1;X.beginPath();X.moveTo(e.tr[i-1].x,e.tr[i-1].y);X.lineTo(e.tr[i].x,e.tr[i].y);X.stroke()}
+    const eg=X.createRadialGradient(e.x,e.y,0,e.x,e.y,6);eg.addColorStop(0,`rgba(255,255,100,${.6+e.tp*.4})`);eg.addColorStop(1,'rgba(255,200,0,0)');
+    X.beginPath();X.arc(e.x,e.y,6,0,6.28);X.fillStyle=eg;X.fill();X.beginPath();X.arc(e.x,e.y,2.2,0,6.28);X.fillStyle='#ffee44';X.fill()});
+  const sH=cWB.h*(1-cWax*.8);
+  X.fillStyle='#d4c030';X.beginPath();X.roundRect(cWB.x,cWB.y,cWB.w,sH,[0,6,6,0]);X.fill();
+  X.strokeStyle='#a89920';X.lineWidth=2;X.beginPath();X.roundRect(cWB.x,cWB.y,cWB.w,sH,[0,6,6,0]);X.stroke();
+  const ws=X.createLinearGradient(cWB.x,0,cWB.x+cWB.w,0);ws.addColorStop(0,'rgba(255,255,255,.12)');ws.addColorStop(.6,'rgba(255,255,255,0)');
+  X.fillStyle=ws;X.beginPath();X.roundRect(cWB.x,cWB.y,cWB.w,sH,[0,6,6,0]);X.fill();
+  if(cWax>.04){X.fillStyle='rgba(210,190,40,.6)';for(let i=0;i<5;i++){const dx=cWB.x+5+i*8,dl=cWax*28*(.4+Math.sin(cT*1.6+i*2)*.45);if(dl<2)continue;
+    X.beginPath();X.moveTo(dx,cWB.y+sH);X.quadraticCurveTo(dx+3,cWB.y+sH+dl*.6,dx+1,cWB.y+sH+dl);X.quadraticCurveTo(dx-2,cWB.y+sH+dl*.6,dx,cWB.y+sH);X.fill()}
+    if(cWax>.12){X.fillStyle='rgba(210,190,40,.35)';X.beginPath();X.ellipse(cWB.x+cWB.w/2,cB.y+cB.h+4,12+cWax*16,3+cWax*4,0,0,6.28);X.fill()}}
+  X.fillStyle='#eee';X.font='bold 11px sans-serif';X.textAlign='center';X.fillText('🕯️ WAX',cWB.x+cWB.w/2,cWB.y-8);
+  if(cWax>.02){X.fillStyle=cWax>.5?'#ff4444':'#ffaa44';X.font='bold 10px sans-serif';X.fillText((cWax>.5?'🫠 Melting! ':'Softening... ')+Math.round(cWax*100)+'%',cWB.x+cWB.w/2,cB.y+cB.h+22)}
+  if(cHot){const ay=cB.y+cB.h+10;X.font='11px sans-serif';X.textAlign='center';for(let c=0;c<cNC-1;c++){let s=0,n=0;cP.forEach(p=>{if(p.c===c){s+=p.tp;n++}});const a=s/(n||1);if(a>.08){X.fillStyle=`rgba(255,${150-a*100|0},50,${Math.min(1,a*.7)})`;X.fillText('→',cB.x+(c+1)*(cB.w/cNC),ay)}}
+    X.fillStyle='#555';X.font='9px sans-serif';X.fillText('energy flow →',cB.x+cB.w/2,ay+12)}
+  const ty=cB.y+cB.h+50;X.fillStyle='#777';X.font='10px sans-serif';X.textAlign='center';X.fillText('Temperature Profile',cB.x+cB.w/2,ty);
+  for(let c=0;c<cNC;c++){let s=0,n=0;cP.forEach(p=>{if(p.c===c){s+=p.tp;n++}});X.fillStyle=tempColor(s/(n||1));X.fillRect(cB.x+c*(cB.w/cNC),ty+3,cB.w/cNC+1,8)}
+  X.strokeStyle='#444';X.lineWidth=1;X.strokeRect(cB.x,ty+3,cB.w,8);
+  X.fillStyle='rgba(200,200,200,.3)';X.font='9px sans-serif';X.textAlign='left';
+  X.fillText(cMat==='metal'?'⚡ Yellow dots = free electrons carrying energy →':'🐢 No free electrons — only slow neighbour-to-neighbour vibration',cB.x+4,cB.y+cB.h-3);
+  if(cHot){X.fillStyle='#555';X.textAlign='right';X.fillText('Time: '+cT.toFixed(1)+'s',790,20)}
+}
+
+/* ============================================================
+   CONVECTION  — FIXED PHYSICS
+   ============================================================ */
+const vCv=document.getElementById('vC'),vX=vCv.getContext('2d');
+const vR={x:110,y:40,w:580,h:400};
+let vAC,vHT,vParts=[],vDrg=null,vOff={x:0,y:0};
+let vACon=false,vHTon=false,vSeason='summer';
+const VN=180;
+const vHuman={x:300,y:320};
+
+function vInit(){
+  vAC={x:440,y:65,w:100,h:28};
+  vHT={x:200,y:410,w:72,h:30};
+  vACon=false;vHTon=false;
+  vParts=[];
+  const ambT=vSeason==='summer'?.58:.32;
+  for(let i=0;i<VN;i++){
+    vParts.push({
+      x:vR.x+25+Math.random()*(vR.w-50),
+      y:vR.y+25+Math.random()*(vR.h-50),
+      vx:(Math.random()-.5)*2,
+      vy:(Math.random()-.5)*2,
+      tp:ambT+(Math.random()-.5)*.06
+    });
+  }
+  vUpdUI();vUpdInfo();
+}
+function vReset(){vInit()}
+
+function vTogSeason(){vSeason=vSeason==='summer'?'winter':'summer';vInit()}
+function vTogAC(){vACon=!vACon;vUpdUI()}
+function vTogHT(){vHTon=!vHTon;vUpdUI()}
+function vUpdUI(){
+  const sb=document.getElementById('vSeasonB');
+  sb.textContent=vSeason==='summer'?'☀️ Summer':'❄️ Winter';
+  sb.className='btn '+(vSeason==='summer'?'season-s':'season-w');
+  const ab=document.getElementById('vAcB');
+  ab.textContent=vACon?'❄️ AC: ON':'❄️ AC: OFF';
+  ab.className='btn '+(vACon?'ac-active':'');
+  const hb=document.getElementById('vHtB');
+  hb.textContent=vHTon?'🔥 Heater: ON':'🔥 Heater: OFF';
+  hb.className='btn '+(vHTon?'ht-active':'');
+  vUpdInfo();
+}
+function vUpdInfo(){
+  const s=vSeason==='summer';
+  let txt='<strong style="color:#44dddd">Convection:</strong> ';
+  txt+=s?'<span style="color:#ffaa44">☀️ Summer</span> — outside is hot, room air is warm. ':'<span style="color:#88bbff">❄️ Winter</span> — outside is cold, room air is cool. ';
+  txt+='The <span style="color:#e0aa70">🧍 human body (37°C)</span> is always a heat source, warming nearby air. ';
+  txt+='When sources create temperature differences, hot air <b>rises ↑</b> (less dense) and cold air <b>sinks ↓</b> (denser), forming convection currents. ';
+  txt+=s?'Turn on the <span style="color:#66ccff">AC at the top</span> so cold air sinks and circulates!':'Turn on the <span style="color:#ff7744">Heater at the bottom</span> so warm air rises and circulates!';
+  document.getElementById('vInfo').innerHTML=txt;
+}
+
+function vUpd(){
+  const humanX=vHuman.x, humanY=vHuman.y;
+
+  // Compute average room temperature for relative buoyancy
+  let avgT=0;
+  vParts.forEach(p=>avgT+=p.tp);
+  avgT/=VN;
+
+  const ambT=vSeason==='summer'?.58:.32;
+
+  // Buoyancy strength — only acts on particles that differ from room average
+  const buoyStr=0.06;
+
+  vParts.forEach(p=>{
+    // Human body heat (always active, ~37°C → tp≈0.73)
+    const dh=dst(p.x,p.y,humanX,humanY-20);
+    if(dh<80) p.tp=lerp(p.tp,.73,.012*(1-dh/80));
+
+    // AC effect
+    if(vACon){
+      const dac=dst(p.x,p.y,vAC.x,vAC.y+vAC.h/2);
+      if(dac<110) p.tp=lerp(p.tp,.03,.025*(1-dac/110));
+    }
+    // Heater effect
+    if(vHTon){
+      const dht=dst(p.x,p.y,vHT.x,vHT.y-vHT.h/2);
+      if(dht<95) p.tp=lerp(p.tp,.97,.028*(1-dht/95));
+    }
+
+    // Season ambient drift via walls (gentle)
+    const distL=p.x-vR.x, distR=vR.x+vR.w-p.x, distT=p.y-vR.y, distB=vR.y+vR.h-p.y;
+    const wallDist=Math.min(distL,distR,distT,distB);
+    if(wallDist<40){
+      const f=(1-wallDist/40)*.003;
+      p.tp=lerp(p.tp,ambT,f);
+    }
+    // Very gentle global ambient drift
+    p.tp=lerp(p.tp,ambT,.0002);
+
+    // Buoyancy: RELATIVE to room average — only particles that are
+    // hotter or colder than the average feel a vertical force.
+    // This means at uniform temperature, NO net vertical force.
+    const tempDiff=p.tp-avgT;
+    p.vy-=buoyStr*tempDiff;
+
+    // Random Brownian motion — keeps particles spread out
+    p.vx+=(Math.random()-.5)*.35;
+    p.vy+=(Math.random()-.5)*.35;
+
+    // Damping
+    p.vx*=.94;
+    p.vy*=.94;
+
+    // Speed limit
+    const sp=Math.hypot(p.vx,p.vy);
+    if(sp>3.5){p.vx*=3.5/sp;p.vy*=3.5/sp}
+
+    p.x+=p.vx;
+    p.y+=p.vy;
+
+    // Wall bounce
+    const m=6;
+    if(p.x<vR.x+m){p.x=vR.x+m;p.vx=Math.abs(p.vx)*.5}
+    if(p.x>vR.x+vR.w-m){p.x=vR.x+vR.w-m;p.vx=-Math.abs(p.vx)*.5}
+    if(p.y<vR.y+m){p.y=vR.y+m;p.vy=Math.abs(p.vy)*.5}
+    if(p.y>vR.y+vR.h-m){p.y=vR.y+vR.h-m;p.vy=-Math.abs(p.vy)*.5}
+
+    // Avoid human body collision
+    const dhb=dst(p.x,p.y,humanX,humanY-10);
+    if(dhb<32){
+      const ang=Math.atan2(p.y-(humanY-10),p.x-humanX);
+      p.x=humanX+Math.cos(ang)*33;
+      p.y=(humanY-10)+Math.sin(ang)*33;
+      p.vx+=Math.cos(ang)*.3;
+      p.vy+=Math.sin(ang)*.3;
+    }
+  });
+
+  // Particle-particle heat exchange
+  for(let i=0;i<vParts.length;i+=2)for(let j=i+1;j<Math.min(i+40,vParts.length);j++){
+    const d=dst(vParts[i].x,vParts[i].y,vParts[j].x,vParts[j].y);
+    if(d<28){const df=(vParts[j].tp-vParts[i].tp)*.004;vParts[i].tp+=df;vParts[j].tp-=df}}
+
+  // Particle-particle repulsion to spread evenly
+  for(let i=0;i<vParts.length;i++){
+    for(let j=i+1;j<vParts.length;j++){
+      const dx=vParts[j].x-vParts[i].x, dy=vParts[j].y-vParts[i].y;
+      const d=Math.hypot(dx,dy);
+      if(d<22&&d>0.1){
+        const force=.15*(22-d)/d;
+        vParts[i].vx-=dx*force;vParts[i].vy-=dy*force;
+        vParts[j].vx+=dx*force;vParts[j].vy+=dy*force;
+      }
+    }
+  }
+}
+
+function vDrawHuman(X,cx,cy){
+  X.fillStyle='rgba(0,0,0,.2)';X.beginPath();X.ellipse(cx,cy+62,20,5,0,0,6.28);X.fill();
+  X.strokeStyle='#556';X.lineWidth=8;X.lineCap='round';
+  X.beginPath();X.moveTo(cx-7,cy+8);X.lineTo(cx-12,cy+55);X.stroke();
+  X.beginPath();X.moveTo(cx+7,cy+8);X.lineTo(cx+12,cy+55);X.stroke();
+  X.fillStyle='#443';X.beginPath();X.ellipse(cx-12,cy+57,8,4,-.2,0,6.28);X.fill();
+  X.beginPath();X.ellipse(cx+12,cy+57,8,4,.2,0,6.28);X.fill();
+  X.fillStyle='#3366aa';X.beginPath();X.roundRect(cx-18,cy-40,36,50,6);X.fill();
+  X.strokeStyle='#4477bb';X.lineWidth=1;X.beginPath();X.roundRect(cx-18,cy-40,36,50,6);X.stroke();
+  X.strokeStyle='#e0aa70';X.lineWidth=6;X.lineCap='round';
+  X.beginPath();X.moveTo(cx-18,cy-30);X.lineTo(cx-30,cy-2);X.stroke();
+  X.beginPath();X.moveTo(cx+18,cy-30);X.lineTo(cx+30,cy-2);X.stroke();
+  X.fillStyle='#e0aa70';X.beginPath();X.arc(cx-30,cy,4,0,6.28);X.fill();
+  X.beginPath();X.arc(cx+30,cy,4,0,6.28);X.fill();
+  X.fillStyle='#e0aa70';X.beginPath();X.arc(cx,cy-56,18,0,6.28);X.fill();
+  X.strokeStyle='#c89050';X.lineWidth=1;X.beginPath();X.arc(cx,cy-56,18,0,6.28);X.stroke();
+  X.fillStyle='#332211';X.beginPath();X.ellipse(cx,cy-68,18,10,0,Math.PI,0);X.fill();
+  X.fillStyle='#333';X.beginPath();X.arc(cx-6,cy-59,2.5,0,6.28);X.fill();X.beginPath();X.arc(cx+6,cy-59,2.5,0,6.28);X.fill();
+  X.fillStyle='#fff';X.beginPath();X.arc(cx-5.2,cy-59.8,1,0,6.28);X.fill();X.beginPath();X.arc(cx+6.8,cy-59.8,1,0,6.28);X.fill();
+  X.strokeStyle='#a06040';X.lineWidth=1.5;X.beginPath();X.arc(cx,cy-50,5,.15*Math.PI,.85*Math.PI);X.stroke();
+  const bg=X.createRadialGradient(cx,cy-15,10,cx,cy-15,65);
+  bg.addColorStop(0,'rgba(255,140,60,.12)');bg.addColorStop(1,'rgba(255,100,40,0)');
+  X.beginPath();X.arc(cx,cy-15,65,0,6.28);X.fillStyle=bg;X.fill();
+  X.fillStyle='#e0aa70';X.font='bold 9px sans-serif';X.textAlign='center';X.fillText('🧍 Human 37°C',cx,cy+72);
+  X.fillStyle='rgba(255,170,100,.35)';X.font='8px sans-serif';X.fillText('(always radiating body heat)',cx,cy+82);
+}
+
+function vDrw(){
+  const X=vX;X.clearRect(0,0,800,520);
+  const isSummer=vSeason==='summer';
+
+  if(isSummer){
+    const sg=X.createLinearGradient(0,0,0,520);sg.addColorStop(0,'#1a1408');sg.addColorStop(1,'#1a1a28');X.fillStyle=sg;X.fillRect(0,0,800,520);
+  } else {
+    const sg=X.createLinearGradient(0,0,0,520);sg.addColorStop(0,'#0a0a1a');sg.addColorStop(1,'#111128');X.fillStyle=sg;X.fillRect(0,0,800,520);
+  }
+
+  X.fillStyle=isSummer?'#201a14':'#161622';X.fillRect(vR.x,vR.y,vR.w,vR.h);
+  for(let i=0;i<12;i++){X.fillStyle=i%2?'#3a2a1a':'#4a3828';X.fillRect(vR.x+i*(vR.w/12),vR.y+vR.h-16,vR.w/12,16)}
+  X.fillStyle='#2a2a3a';X.fillRect(vR.x,vR.y,vR.w,6);
+  X.strokeStyle='#665544';X.lineWidth=6;X.strokeRect(vR.x,vR.y,vR.w,vR.h);
+
+  const wx=vR.x+vR.w-100,wy=vR.y+40;
+  if(isSummer){
+    X.fillStyle='#4488bb';X.fillRect(wx,wy,70,90);
+    X.fillStyle='#ffdd44';X.beginPath();X.arc(wx+55,wy+18,14,0,6.28);X.fill();
+    const wg=X.createRadialGradient(wx+55,wy+18,5,wx+55,wy+18,35);wg.addColorStop(0,'rgba(255,220,60,.3)');wg.addColorStop(1,'rgba(255,200,50,0)');X.beginPath();X.arc(wx+55,wy+18,35,0,6.28);X.fillStyle=wg;X.fill();
+    X.fillStyle='rgba(255,200,50,.25)';X.font='14px sans-serif';
+    for(let i=0;i<3;i++)X.fillText('→',wx-14-i*12,wy+30+i*22);
+  } else {
+    X.fillStyle='#223344';X.fillRect(wx,wy,70,90);
+    X.fillStyle='rgba(255,255,255,.15)';
+    for(let i=0;i<8;i++){const sx=wx+10+Math.random()*50,sy=wy+10+Math.random()*70;X.beginPath();X.arc(sx,sy,2,0,6.28);X.fill()}
+    X.fillStyle='#aabbcc';X.beginPath();X.arc(wx+55,wy+20,8,0,6.28);X.fill();
+    X.fillStyle='#223344';X.beginPath();X.arc(wx+59,wy+17,7,0,6.28);X.fill();
+    X.fillStyle='rgba(100,180,255,.25)';X.font='14px sans-serif';
+    for(let i=0;i<3;i++)X.fillText('→',wx-14-i*12,wy+30+i*22);
+  }
+  X.strokeStyle='#aaa';X.lineWidth=2;X.strokeRect(wx,wy,70,90);
+  X.strokeStyle='#999';X.lineWidth=1;X.beginPath();X.moveTo(wx+35,wy);X.lineTo(wx+35,wy+90);X.stroke();
+  X.beginPath();X.moveTo(wx,wy+45);X.lineTo(wx+70,wy+45);X.stroke();
+  X.fillStyle='#888';X.font='bold 9px sans-serif';X.textAlign='center';
+  X.fillText(isSummer?'☀️ HOT outside':'❄️ COLD outside',wx+35,wy-6);
+
+  X.fillStyle='#443030';X.beginPath();X.roundRect(vR.x+28,vR.y+vR.h-80,110,58,6);X.fill();
+  X.fillStyle='#554040';X.beginPath();X.roundRect(vR.x+28,vR.y+vR.h-105,110,30,4);X.fill();
+  X.fillStyle='#554040';X.beginPath();X.roundRect(vR.x+20,vR.y+vR.h-100,14,75,3);X.fill();
+  X.beginPath();X.roundRect(vR.x+130,vR.y+vR.h-100,14,75,3);X.fill();
+
+  X.fillStyle='#5a4020';X.beginPath();X.roundRect(vR.x+420,vR.y+vR.h-50,90,14,3);X.fill();
+  X.fillRect(vR.x+430,vR.y+vR.h-36,6,20);X.fillRect(vR.x+500,vR.y+vR.h-36,6,20);
+
+  // Particles
+  vParts.forEach(p=>{
+    const r=3.5;const sp=Math.hypot(p.vx,p.vy);
+    if(sp>.6){X.strokeStyle='rgba(255,255,255,.07)';X.lineWidth=1.5;X.beginPath();X.moveTo(p.x,p.y);X.lineTo(p.x-p.vx*4,p.y-p.vy*4);X.stroke()}
+    X.beginPath();X.arc(p.x,p.y,r,0,6.28);X.fillStyle=tempColor(p.tp);X.fill();
+    if(p.tp>.68||p.tp<.32){const g=X.createRadialGradient(p.x,p.y,r,p.x,p.y,r+5);
+      g.addColorStop(0,p.tp>.68?`rgba(255,80,0,${(p.tp-.68)*.9})`:`rgba(40,100,255,${(.32-p.tp)*1.2})`);g.addColorStop(1,'rgba(0,0,0,0)');
+      X.beginPath();X.arc(p.x,p.y,r+5,0,6.28);X.fillStyle=g;X.fill()}
+  });
+
+  // Human
+  vDrawHuman(X,vHuman.x,vHuman.y);
+
+  const tt=Date.now()/200;
+
+  // AC unit
+  const acAlpha=vACon?1:.45;
+  X.globalAlpha=acAlpha;
+  X.fillStyle='#1a4477';X.beginPath();X.roundRect(vAC.x-vAC.w/2,vAC.y-vAC.h/2,vAC.w,vAC.h,6);X.fill();
+  X.strokeStyle=vACon?'#44ddff':'#336688';X.lineWidth=2;X.beginPath();X.roundRect(vAC.x-vAC.w/2,vAC.y-vAC.h/2,vAC.w,vAC.h,6);X.stroke();
+  if(vACon){
+    for(let i=0;i<6;i++){const vy2=vAC.y+vAC.h/2+2+i*7;
+      X.strokeStyle=`rgba(100,200,255,${.2+Math.sin(tt+i)*.12})`;X.lineWidth=1.5;
+      X.beginPath();X.moveTo(vAC.x-30+Math.sin(tt+i)*4,vy2);X.lineTo(vAC.x+30+Math.sin(tt+i+1)*4,vy2+2);X.stroke()}
+  }
+  X.fillStyle=vACon?'#aaddff':'#668899';X.font='bold 11px sans-serif';X.textAlign='center';
+  X.fillText(vACon?'❄️ AC ON':'❄️ AC OFF',vAC.x,vAC.y+4);
+  X.fillStyle='rgba(100,200,255,.35)';X.font='8px sans-serif';X.fillText('⇕ drag me',vAC.x,vAC.y-vAC.h/2-6);
+  X.globalAlpha=1;
+
+  // Heater
+  const htAlpha=vHTon?1:.45;
+  X.globalAlpha=htAlpha;
+  X.fillStyle='#663318';X.beginPath();X.roundRect(vHT.x-vHT.w/2,vHT.y-vHT.h/2,vHT.w,vHT.h,6);X.fill();
+  X.strokeStyle=vHTon?'#ff6633':'#884422';X.lineWidth=2;X.beginPath();X.roundRect(vHT.x-vHT.w/2,vHT.y-vHT.h/2,vHT.w,vHT.h,6);X.stroke();
+  if(vHTon){
+    for(let i=0;i<4;i++){const hx=vHT.x-18+i*12,hy=vHT.y-vHT.h/2-3;
+      X.strokeStyle=`rgba(255,${100+Math.sin(tt+i)*50|0},0,.6)`;X.lineWidth=2;
+      X.beginPath();X.moveTo(hx,hy);X.lineTo(hx+2,hy-7);X.lineTo(hx-2,hy-14);X.lineTo(hx+2,hy-20);X.stroke()}
+    const hg=X.createRadialGradient(vHT.x,vHT.y,5,vHT.x,vHT.y,50);hg.addColorStop(0,'rgba(255,80,20,.12)');hg.addColorStop(1,'rgba(255,40,0,0)');
+    X.beginPath();X.arc(vHT.x,vHT.y,50,0,6.28);X.fillStyle=hg;X.fill();
+  }
+  X.fillStyle=vHTon?'#ffaa66':'#886644';X.font='bold 10px sans-serif';X.textAlign='center';
+  X.fillText(vHTon?'🔥 Heater ON':'🔥 Heater OFF',vHT.x,vHT.y+4);
+  X.fillStyle='rgba(255,170,100,.35)';X.font='8px sans-serif';X.fillText('⇕ drag me',vHT.x,vHT.y+vHT.h/2+12);
+  X.globalAlpha=1;
+
+  // HUD
+  const goodAC=vAC.y<vR.y+vR.h*.33,goodHT=vHT.y>vR.y+vR.h*.67;
+  X.fillStyle='rgba(0,0,0,.55)';X.beginPath();X.roundRect(4,4,168,108,8);X.fill();
+  X.fillStyle='#ccc';X.font='bold 11px sans-serif';X.textAlign='left';
+  X.fillText(isSummer?'☀️ Summer Mode':'❄️ Winter Mode',14,20);
+  X.font='10px sans-serif';
+  X.fillStyle='#e0aa70';X.fillText('🧍 Human: always ON (37°C)',14,37);
+  X.fillStyle=vACon?(goodAC?'#44dd44':'#ff6644'):'#666';
+  X.fillText('❄️ AC: '+(vACon?(goodAC?'✅ Top — cold sinks':'⚠️ Put higher!'):'OFF'),14,53);
+  X.fillStyle=vHTon?(goodHT?'#44dd44':'#ff6644'):'#666';
+  X.fillText('🔥 Heater: '+(vHTon?(goodHT?'✅ Bottom — hot rises':'⚠️ Put lower!'):'OFF'),14,69);
+
+  let tip='';
+  if(isSummer&&!vACon&&!vHTon) tip='💡 It\'s hot! Turn on the AC and place it high.';
+  else if(!isSummer&&!vACon&&!vHTon) tip='💡 It\'s cold! Turn on the Heater and place it low.';
+  else if(isSummer&&vACon&&goodAC) tip='✨ AC cools air at top → cold dense air sinks → circulation!';
+  else if(!isSummer&&vHTon&&goodHT) tip='✨ Heater warms air at bottom → hot air rises → circulation!';
+  else if(isSummer&&vACon&&!goodAC) tip='⚠️ AC works better at top — cold air naturally sinks.';
+  else if(!isSummer&&vHTon&&!goodHT) tip='⚠️ Heater works better at bottom — hot air rises.';
+  if(tip){X.fillStyle='#aaa';X.font='10px sans-serif';X.fillText(tip,14,86)}
+
+  let avgT=0;vParts.forEach(p=>avgT+=p.tp);avgT/=VN;
+  const roomC=Math.round(lerp(5,50,avgT));
+  X.fillStyle='#888';X.font='bold 10px sans-serif';X.fillText('🌡️ Room ~'+roomC+'°C',14,104);
+
+  X.fillStyle='#555';X.font='10px sans-serif';X.textAlign='center';
+  X.fillText('↑ Hot air rises (less dense)      ↓ Cold air sinks (more dense)      🧍 Human = constant heat source',vR.x+vR.w/2,vR.y+vR.h+18);
+}
+
+// Convection drag
+function vMD(e){e.preventDefault();const p=gPos(vCv,e);
+  if(p.x>vAC.x-vAC.w/2-12&&p.x<vAC.x+vAC.w/2+12&&p.y>vAC.y-vAC.h/2-12&&p.y<vAC.y+vAC.h/2+12){vDrg='ac';vOff={x:p.x-vAC.x,y:p.y-vAC.y}}
+  else if(p.x>vHT.x-vHT.w/2-12&&p.x<vHT.x+vHT.w/2+12&&p.y>vHT.y-vHT.h/2-12&&p.y<vHT.y+vHT.h/2+12){vDrg='ht';vOff={x:p.x-vHT.x,y:p.y-vHT.y}}}
+function vMM(e){if(!vDrg)return;e.preventDefault();const p=gPos(vCv,e);
+  const nx=clamp(p.x-vOff.x,vR.x+50,vR.x+vR.w-50),ny=clamp(p.y-vOff.y,vR.y+18,vR.y+vR.h-18);
+  if(vDrg==='ac'){vAC.x=nx;vAC.y=ny}else{vHT.x=nx;vHT.y=ny}}
+function vMU(){vDrg=null}
+vCv.addEventListener('mousedown',vMD);vCv.addEventListener('mousemove',vMM);vCv.addEventListener('mouseup',vMU);vCv.addEventListener('mouseleave',vMU);
+vCv.addEventListener('touchstart',vMD,{passive:false});vCv.addEventListener('touchmove',vMM,{passive:false});vCv.addEventListener('touchend',vMU);
+
+/* ============================================================
+   RADIATION
+   ============================================================ */
+const rCv=document.getElementById('rC'),rX=rCv.getContext('2d');
+let rOn=false,rTime=0,rTb=25,rTw=25;
+const rAmb=25,rMxB=58,rMxW=34,rTauB=22,rTauW=45;
+let rTh={x:660,y:300},rDrg2=false,rOff2={x:0,y:0},rRd=null;
+const rCB={x:280,y:310},rCW={x:520,y:310};
+let rWaves=[];
+
+function rReset(){rOn=false;rTime=0;rTb=25;rTw=25;rRd=null;rTh={x:660,y:300};rWaves=[];
+  document.getElementById('rStartB').textContent='☀️ Start Sunlight';document.getElementById('rStartB').classList.remove('sun-on')}
+function rToggle(){rOn=!rOn;const b=document.getElementById('rStartB');b.textContent=rOn?'🌙 Stop Sunlight':'☀️ Start Sunlight';b.classList.toggle('sun-on',rOn)}
+
+function rUpd(){
+  if(rOn){rTime+=.016;rTb=rAmb+(rMxB-rAmb)*(1-Math.exp(-rTime/rTauB));rTw=rAmb+(rMxW-rAmb)*(1-Math.exp(-rTime/rTauW));
+    if(Math.random()<.14)rWaves.push({x:180+Math.random()*440,y:-5,age:0,tx:180+Math.random()*440})}
+  else if(rTb>25.1||rTw>25.1){rTb=lerp(rTb,25,.003);rTw=lerp(rTw,25,.003)}
+  rWaves.forEach(w=>{w.age+=.018;w.y=w.age*260});rWaves=rWaves.filter(w=>w.y<520);
+  const db=dst(rTh.x,rTh.y,rCB.x,rCB.y),dw=dst(rTh.x,rTh.y,rCW.x,rCW.y);
+  if(db<120)rRd={t:'black',temp:rTb,x:rCB.x,y:rCB.y-70};
+  else if(dw<120)rRd={t:'white',temp:rTw,x:rCW.x,y:rCW.y-70};
+  else rRd=null;
+}
+
+function rChar(X,cx,cy,color,label,temp){
+  X.fillStyle='rgba(0,0,0,.2)';X.beginPath();X.ellipse(cx,cy+78,24,7,0,0,6.28);X.fill();
+  X.strokeStyle=color==='#1a1a1a'?'#2a2a2a':'#ddd';X.lineWidth=10;X.lineCap='round';
+  X.beginPath();X.moveTo(cx-9,cy+12);X.lineTo(cx-16,cy+70);X.stroke();
+  X.beginPath();X.moveTo(cx+9,cy+12);X.lineTo(cx+16,cy+70);X.stroke();
+  X.fillStyle='#553322';X.beginPath();X.ellipse(cx-16,cy+73,10,5,-.2,0,6.28);X.fill();
+  X.beginPath();X.ellipse(cx+16,cy+73,10,5,.2,0,6.28);X.fill();
+  X.fillStyle=color;X.beginPath();X.roundRect(cx-24,cy-50,48,64,8);X.fill();
+  X.strokeStyle=color==='#1a1a1a'?'#333':'#bbb';X.lineWidth=1.5;X.beginPath();X.roundRect(cx-24,cy-50,48,64,8);X.stroke();
+  X.strokeStyle=color==='#1a1a1a'?'#444':'#999';X.lineWidth=1;
+  X.beginPath();X.moveTo(cx-8,cy-50);X.lineTo(cx,cy-42);X.lineTo(cx+8,cy-50);X.stroke();
+  X.fillStyle=color==='#1a1a1a'?'#555':'#888';X.font='bold 7px sans-serif';X.textAlign='center';
+  X.fillText(color==='#1a1a1a'?'BLACK':'WHITE',cx,cy-14);
+  X.strokeStyle='#e0aa70';X.lineWidth=7;X.lineCap='round';
+  X.beginPath();X.moveTo(cx-24,cy-38);X.lineTo(cx-40,cy-6);X.stroke();
+  X.beginPath();X.moveTo(cx+24,cy-38);X.lineTo(cx+40,cy-6);X.stroke();
+  X.fillStyle='#e0aa70';X.beginPath();X.arc(cx-40,cy-4,5,0,6.28);X.fill();
+  X.beginPath();X.arc(cx+40,cy-4,5,0,6.28);X.fill();
+  X.fillStyle='#e0aa70';X.beginPath();X.arc(cx,cy-72,24,0,6.28);X.fill();
+  X.strokeStyle='#c89050';X.lineWidth=1.5;X.beginPath();X.arc(cx,cy-72,24,0,6.28);X.stroke();
+  X.fillStyle=color==='#1a1a1a'?'#222':'#d4a850';
+  X.beginPath();X.ellipse(cx,cy-88,24,14,0,Math.PI,0);X.fill();
+  X.fillStyle='#333';X.beginPath();X.arc(cx-8,cy-76,3,0,6.28);X.fill();X.beginPath();X.arc(cx+8,cy-76,3,0,6.28);X.fill();
+  X.fillStyle='#fff';X.beginPath();X.arc(cx-7,cy-77,1.2,0,6.28);X.fill();X.beginPath();X.arc(cx+9,cy-77,1.2,0,6.28);X.fill();
+  X.strokeStyle='#a06040';X.lineWidth=1.5;
+  if(temp>42){X.beginPath();X.arc(cx,cy-60,7,.3*Math.PI,.7*Math.PI);X.stroke();X.fillStyle='#ff6644';X.font='9px sans-serif';X.fillText('😰',cx+20,cy-55)}
+  else if(temp>32){X.beginPath();X.moveTo(cx-5,cy-62);X.lineTo(cx+5,cy-62);X.stroke()}
+  else{X.beginPath();X.arc(cx,cy-66,6,.15*Math.PI,.85*Math.PI);X.stroke()}
+  X.fillStyle='#ccc';X.font='bold 12px sans-serif';X.textAlign='center';X.fillText(label,cx,cy+98);
+  X.fillStyle=temp>42?'#ff3333':temp>32?'#ffaa33':'#44bbff';X.font='bold 15px sans-serif';
+  X.fillText(temp.toFixed(1)+'°C',cx,cy+115);
+  if(rOn&&temp>27){const int=(temp-27)/33;const g=X.createRadialGradient(cx,cy-20,12,cx,cy-20,55);
+    g.addColorStop(0,color==='#1a1a1a'?`rgba(255,60,0,${int*.22})`:`rgba(255,220,80,${int*.06})`);g.addColorStop(1,'rgba(0,0,0,0)');
+    X.beginPath();X.arc(cx,cy-20,55,0,6.28);X.fillStyle=g;X.fill()}
+}
+
+function rDrw(){
+  const X=rX;X.clearRect(0,0,800,500);
+  const sg=X.createLinearGradient(0,0,0,320);
+  if(rOn){sg.addColorStop(0,'#3377bb');sg.addColorStop(1,'#88bbdd')}else{sg.addColorStop(0,'#151530');sg.addColorStop(1,'#2a3355')}
+  X.fillStyle=sg;X.fillRect(0,0,800,350);
+  if(rOn){X.fillStyle='rgba(255,255,255,.25)';
+    [[120,80,30],[140,75,22],[160,82,26],[600,60,28],[620,55,20],[580,62,18]].forEach(c=>{X.beginPath();X.arc(c[0],c[1],c[2],0,6.28);X.fill()})}
+  const gg=X.createLinearGradient(0,350,0,500);gg.addColorStop(0,'#4a8a3a');gg.addColorStop(1,'#3a6a2a');
+  X.fillStyle=gg;X.fillRect(0,350,800,150);
+  X.fillStyle='#3a7a2a';X.fillRect(0,350,800,4);
+  if(rOn){
+    const sx=400,sy=52;
+    const slg=X.createRadialGradient(sx,sy,25,sx,sy,140);slg.addColorStop(0,'rgba(255,255,150,.45)');slg.addColorStop(.5,'rgba(255,220,50,.1)');slg.addColorStop(1,'rgba(255,200,50,0)');
+    X.beginPath();X.arc(sx,sy,140,0,6.28);X.fillStyle=slg;X.fill();
+    X.fillStyle='#ffdd44';X.beginPath();X.arc(sx,sy,38,0,6.28);X.fill();
+    X.fillStyle='rgba(255,238,150,.6)';X.beginPath();X.arc(sx-10,sy-10,14,0,6.28);X.fill();
+    for(let i=0;i<12;i++){const a=i*Math.PI/6+rTime*.3,rl=44+Math.sin(rTime*3+i)*6;
+      X.strokeStyle='rgba(255,220,50,.55)';X.lineWidth=2.5;X.beginPath();X.moveTo(sx+Math.cos(a)*42,sy+Math.sin(a)*42);X.lineTo(sx+Math.cos(a)*rl,sy+Math.sin(a)*rl);X.stroke()}
+    rWaves.forEach(w=>{const alpha=clamp(1-w.age*1.1,0,1);
+      X.strokeStyle=`rgba(255,200,50,${alpha*.35})`;X.lineWidth=1.5;X.beginPath();
+      const sy2=Math.max(95,w.y-50);for(let yy=sy2;yy<Math.min(w.y,350);yy+=3){const xx=w.tx+Math.sin(yy*.07+w.age*5)*9;if(yy===sy2)X.moveTo(xx,yy);else X.lineTo(xx,yy)}X.stroke()});
+    if(rTime>1){
+      X.fillStyle='rgba(255,80,30,.55)';X.font='bold 10px sans-serif';X.textAlign='center';
+      for(let i=0;i<3;i++){const ay=rCB.y-120+i*16+Math.sin(rTime*4+i)*3;
+        X.fillText('↓',rCB.x-15+i*15,ay)}
+      X.fillStyle='rgba(255,80,30,.5)';X.font='9px sans-serif';X.fillText('ABSORBED',rCB.x,rCB.y-135);
+      X.fillStyle='rgba(255,255,150,.45)';X.font='bold 10px sans-serif';
+      for(let i=0;i<3;i++){const ay=rCW.y-135+i*16-Math.sin(rTime*4+i)*3;
+        X.fillText('↑',rCW.x-15+i*15,ay)}
+      X.fillStyle='rgba(255,255,150,.45)';X.font='9px sans-serif';X.fillText('REFLECTED',rCW.x,rCW.y-148);
+    }
+  } else {
+    X.fillStyle='#ccddee';X.beginPath();X.arc(400,52,28,0,6.28);X.fill();
+    X.fillStyle='#151530';X.beginPath();X.arc(414,44,25,0,6.28);X.fill();
+    X.fillStyle='#667';X.font='12px sans-serif';X.textAlign='center';X.fillText('Press "Start Sunlight" to begin the experiment',400,110);
+  }
+  rChar(X,rCB.x,rCB.y,'#1a1a1a','👕 Black Clothes',rTb);
+  rChar(X,rCW.x,rCW.y,'#eee','👕 White Clothes',rTw);
+  const tx=rTh.x,ty=rTh.y;
+  X.fillStyle='#555';X.beginPath();X.roundRect(tx-7,ty-5,14,48,4);X.fill();
+  X.fillStyle='#666';X.beginPath();X.roundRect(tx-30,ty-10,26,16,3);X.fill();
+  X.fillStyle='#444';X.beginPath();X.moveTo(tx-2,ty+15);X.lineTo(tx-8,ty+28);X.lineTo(tx+2,ty+22);X.closePath();X.fill();
+  X.fillStyle='#0a1a0a';X.fillRect(tx-5,ty-3,10,12);
+  X.strokeStyle='#888';X.lineWidth=1;X.strokeRect(tx-5,ty-3,10,12);
+  if(rRd){
+    X.fillStyle='#33ff33';X.font='bold 6px monospace';X.textAlign='center';X.fillText(rRd.temp.toFixed(1),tx,ty+6);
+    X.strokeStyle='rgba(255,0,0,.5)';X.lineWidth=1.5;X.setLineDash([5,5]);
+    X.beginPath();X.moveTo(tx-30,ty-2);X.lineTo(rRd.x,rRd.y);X.stroke();X.setLineDash([]);
+    X.fillStyle='#ff0000';X.beginPath();X.arc(rRd.x,rRd.y,4,0,6.28);X.fill();
+    const rg=X.createRadialGradient(rRd.x,rRd.y,0,rRd.x,rRd.y,12);rg.addColorStop(0,'rgba(255,0,0,.3)');rg.addColorStop(1,'rgba(255,0,0,0)');
+    X.beginPath();X.arc(rRd.x,rRd.y,12,0,6.28);X.fillStyle=rg;X.fill();
+    X.fillStyle='rgba(0,0,0,.8)';X.beginPath();X.roundRect(rRd.x-35,rRd.y-32,70,24,8);X.fill();
+    X.strokeStyle='rgba(255,255,255,.2)';X.lineWidth=1;X.beginPath();X.roundRect(rRd.x-35,rRd.y-32,70,24,8);X.stroke();
+    X.fillStyle=rRd.temp>42?'#ff4444':rRd.temp>32?'#ffcc33':'#44ff44';
+    X.font='bold 13px sans-serif';X.textAlign='center';X.fillText(rRd.temp.toFixed(1)+'°C',rRd.x,rRd.y-15);
+  } else {
+    X.fillStyle='#336633';X.font='bold 6px monospace';X.textAlign='center';X.fillText('--.-',tx,ty+6);
+  }
+  X.fillStyle='#ffaa44';X.font='bold 9px sans-serif';X.textAlign='center';X.fillText('🌡️ IR Thermometer',tx,ty+56);
+  X.fillStyle='rgba(255,170,100,.4)';X.font='8px sans-serif';X.fillText('drag me!',tx,ty+67);
+  if(rOn||rTime>0){
+    X.fillStyle='rgba(0,0,0,.5)';X.beginPath();X.roundRect(8,8,155,85,8);X.fill();
+    X.fillStyle='#fff';X.font='bold 12px sans-serif';X.textAlign='left';X.fillText('⏱ Time: '+rTime.toFixed(1)+'s',18,28);
+    X.fillStyle='#666';X.font='11px sans-serif';
+    X.fillText('🖤 Black:  ',18,48);X.fillStyle=rTb>42?'#ff4444':'#ffcc44';X.fillText(rTb.toFixed(1)+'°C',90,48);
+    X.fillStyle='#666';X.fillText('🤍 White: ',18,66);X.fillStyle='#88ccff';X.fillText(rTw.toFixed(1)+'°C',90,66);
+    X.fillStyle='#ff8866';X.font='bold 11px sans-serif';X.fillText('Δ '+(rTb-rTw).toFixed(1)+'°C',18,84);
+  }
+}
+
+// Radiation drag
+function rMD(e){e.preventDefault();const p=gPos(rCv,e);
+  if(p.x>rTh.x-35&&p.x<rTh.x+20&&p.y>rTh.y-15&&p.y<rTh.y+55){rDrg2=true;rOff2={x:p.x-rTh.x,y:p.y-rTh.y}}}
+function rMM(e){if(!rDrg2)return;e.preventDefault();const p=gPos(rCv,e);rTh.x=clamp(p.x-rOff2.x,40,780);rTh.y=clamp(p.y-rOff2.y,40,450)}
+function rMU(){rDrg2=false}
+rCv.addEventListener('mousedown',rMD);rCv.addEventListener('mousemove',rMM);rCv.addEventListener('mouseup',rMU);rCv.addEventListener('mouseleave',rMU);
+rCv.addEventListener('touchstart',rMD,{passive:false});rCv.addEventListener('touchmove',rMM,{passive:false});rCv.addEventListener('touchend',rMU);
+
+/* ===== MAIN LOOP ===== */
+function mainLoop(){
+  if(curPage==='conduction'){cUpd();cDrw()}
+  if(curPage==='convection'){vUpd();vDrw()}
+  if(curPage==='radiation'){rUpd();rDrw()}
+  requestAnimationFrame(mainLoop);
+}
+cUpdInfo();vInit();mainLoop();
+</script>
+</body>
+</html>
